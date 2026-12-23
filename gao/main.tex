@@ -1,0 +1,267 @@
+\documentclass[a4paper,UTF8,zihao=-4,scheme=chinese]{ctexbook}
+% \usepackage[backend=biber, maxbibnames=3, minbibnames=3, style=gb7714-2015,gbpub=false, gbnamefmt=lowercase,url=false]{biblatex} %% 文献处理宏包gbpub=false, 
+\usepackage[backend=biber, maxbibnames=3, minbibnames=3, style=gb7714-2015,gbpunctin=false,gbpub=false, gbnamefmt=lowercase,url=false]{biblatex} %% 文献处理宏包gbpub=false, 
+\DefineBibliographyStrings{english}{in={}}
+
+
+\usepackage[Chinesetype=工学, Englishtype=Science, Chinesedegree=硕士, Englishdegree=Master]{WUTthesis}
+\usepackage[usenames, dvipsnames]{xcolor} %% 颜色宏包
+\usepackage{setspace} %% 调整行距的宏包
+\usepackage{graphicx} %% 和插图相关的宏包
+\usepackage{xeCJKfntef}%%导入下划线%%原代码\WUTmakesecondcover报错
+\usepackage{ifthen}%判断语句
+% \usepackage[colorlinks,linkcolor=black,anchorcolor=blue,citecolor=red,urlcolor=blue]{hyperref}  %设置超链接及其颜色，不想要参考文献引用有颜色的从这里修改
+\usepackage[hidelinks]{hyperref}
+\usepackage{geometry}%设置页面大小
+\usepackage{amssymb, amsfonts, amsmath, amsthm, mathtools} %% 和数学相关的一些宏包
+\usepackage{float}%流动体宏包
+\usepackage{setspace}%设置间距宏包
+\usepackage{caption} %标题
+\usepackage{booktabs}%画三线表用的
+\usepackage{array} %% 制表宏包
+\usepackage{multicol} %% 可以设置多列排版的宏包
+\usepackage{multirow} %% 可以设置多行排版的宏包
+\usepackage{enumerate} %%编号宏包
+\usepackage{verbatim}%%批量注释宏包	\begin{comment} ... \end{comment}
+\usepackage[linesnumbered,boxed,ruled,commentsnumbered,algochapter]{algorithm2e}%%算法包，注意设置所需可选项
+\renewcommand{\algorithmcfname}{算法}
+
+\SetCommentSty{normalfont}
+
+
+\usepackage{titletoc}
+
+\titlecontents{chapter}[1.5em]{\bfseries \vspace{3pt}}{\contentslabel[\rmfamily\thecontentslabel]{1.5em}}{\hspace*{-1.5em}}{~\titlerule*[0.3pc]{$.$}~\rmfamily\contentspage}
+\titlecontents{section}[3em]{\vspace{3pt}}{\contentslabel[\rmfamily\thecontentslabel]{1.5em}}{\hspace*{-4em}}{~\titlerule*[0.3pc]{$.$}~\rmfamily\contentspage}
+\titlecontents{subsection}[5.3em]{\vspace{3pt}}{\contentslabel[\rmfamily\thecontentslabel]{2.3em}}{\hspace*{-4em}}{~\titlerule*[0.3pc]{$.$}~\rmfamily\contentspage}
+
+
+
+\makeatletter
+\renewcommand*{\@dotsep}{0.6} % 控制点线密度，1.2为适中，越大越稀疏
+\makeatother
+
+
+
+
+
+
+
+
+
+\usepackage{makecell} % 添加此宏包以支持多行表头
+
+\renewcommand{\arraystretch}{0.9} % 调整行间距
+
+
+
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+
+
+
+
+\usepackage[caption=false]{subfig}
+% \usepackage[nocompress]{cite}
+\usepackage{textcomp}
+\usepackage{stfloats}
+\usepackage{url}
+\usepackage{verbatim}
+\usepackage{xcolor}
+
+
+\definecolor{bluex}{HTML}{6c8ebf} % 蓝色
+\definecolor{orangex}{HTML}{d79b00} % 橙色
+\definecolor{yellowx}{HTML}{d6b656} % 黄色
+\definecolor{redx}{HTML}{b85450} % 红色
+\definecolor{greenx}{HTML}{82b366} % 绿色
+\definecolor{purplex}{HTML}{9673a6} % 紫色
+
+
+
+\definecolor{precisionColor}{HTML}{6c8ebf} % 蓝色
+\definecolor{recallColor}{HTML}{d79b00}   % 橙色
+\definecolor{f1Color}{HTML}{82b366}       % 绿色
+
+
+
+\newCJKfontfamily{\cusong}[AutoFakeBold={2.17}]{SimSun}
+\newcommand{\songtibf}[1]{\textbf{\cusong{#1}}}
+
+
+
+
+
+
+\usepackage{threeparttable}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{tikz, verbatimbox}
+\usetikzlibrary{patterns}
+\usepackage{pdfpages}
+% \usetikzlibrary{patterns}
+% \usetikzlibrary{positioning}
+% \usetikzlibrary{decorations.pathreplacing}
+% \usetikzlibrary{shapes.geometric, shapes.symbols, shapes.arrows}
+% \usetikzlibrary{chains,scopes,backgrounds,shapes,fit,shadows,calc,arrows.meta}
+\usepackage{lipsum, adjustbox}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+
+\pgfplotsset{
+    every axis label/.append style={font=\rmfamily},
+    every tick label/.append style={font=\rmfamily}
+}
+
+% \usepackage{algorithm}
+% \usepackage{algorithmicx}  
+% \usepackage{algpseudocode}
+% \usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+
+\usepackage{framed}
+\usepackage{bm}
+% \usepackage[T1]{fontenc}
+% \usepackage[hidelinks]{hyperref}
+\usepackage{xparse}
+\usepackage{pifont}
+\def\algorithmautorefname{算法}
+\def\figureautorefname{图}                
+\def\tableautorefname{表}                 
+\def\equationautorefname{公式}    
+\def\chapterautorefname{章节}               
+\def\sectionautorefname{章节}            
+\def\subsectionautorefname{章节}     
+
+
+
+
+
+
+
+
+
+\usepackage{tabularx}
+
+\usepackage{longtable} %%长表格，可以分页显示的表格
+
+\captionsetup[table]{labelsep=space} % 引用表时冒号改为空格
+\captionsetup[figure]{labelsep=space} % 图  
+
+\raggedbottom %%顶部对齐
+%% \parencite{Zhu2023} 中括号应用如文献[1]
+\newcommand{\kuocite}[1]{\scalebox{1.3}[1.3]{\raisebox{-0.65ex}{#1}}} %%自定义函数用于大括号应用，如文献[1]不啦不啦。
+\newcommand{\figref}[1]{图 \ref{#1} }
+\newcommand{\tabref}[1]{表 \ref{#1} }
+
+
+
+% \renewcommand{\bibfont}{\zihao{5}} %% 设置参考文献字号五号
+\renewcommand{\bibfont}{\songti\zihao{5}\fontsize{10.5bp}{17bp}\linespread{1}\selectfont} %% 设置参考文献宋体五号字，固定行距17磅
+\setlength{\bibitemsep}{3bp} %% 参考文献段前加间距3磅
+
+\renewcommand{\theequation}{\thechapter-\arabic{equation}} %% 将公式代号中默认的“.”改为“-”
+\renewcommand{\thefigure}{\thechapter-\arabic{figure}} %% 将插图代号中默认的“.”改为“-”
+\renewcommand{\thetable}{\thechapter-\arabic{table}} %% 将表格代号中默认的“.”改为“-”
+\renewcommand{\thealgocf}{\thechapter-\arabic{algocf}} %% 将算法代号中默认的“.”改为“-”
+
+\ctexset{chapter={format+={\zihao{-2}\heiti}, number={\arabic{chapter}}, beforeskip={6pt},afterskip={33pt},pagestyle={fancy},fixskip=true}} %% 设置章标题为字号小二，黑体，阿拉伯数字，章节标题与后面下方之间的距离为33pt
+\CTEXsetup[format={\raggedright}]{section}%%section标题左对齐
+\ctexset{section={format+={\zihao{3}\heiti},afterskip={22pt}}} %% 设置节标题为字号三号，黑体，阿拉伯数字，章节标题与后面下方之间的距离为22pt
+\ctexset{subsection={format+={\zihao{4}\heiti},afterskip={13.5pt}}} %% 设置二级节标题为字号四号，黑体，阿拉伯数字，章节标题与后面下方之间的距离为13.5pt
+%\ctexset{subsubsection={format+={\zihao{-4}\heiti}, afterskip={7pt}}} %% 设置三级节标题为字号小四号，黑体，阿拉伯数字，章节标题与后面下方之间的距离为7pt
+%\ctexset{paragraph/afterskip={6pt}}
+
+\addbibresource{biber.bib} %% 加入参考文献书库库文件
+
+
+\titlecontents{figure}[0em]{\vspace{3pt}}{\figurename~\thecontentslabel\hspace{0.5em}}{}{~\titlerule*[0.3pc]{$.$}~\rmfamily\contentspage}
+\titlecontents{table}[0em]{\vspace{3pt}}{\tablename~\thecontentslabel\hspace{0.5em}}{}{~\titlerule*[0.3pc]{$.$}~\rmfamily\contentspage}
+
+\begin{document}
+
+\let\cleardoublepage\clearpage %取消每章偶数页空白
+
+\pagestyle{myempty}
+
+% 封面页
+\include{chap/Cover.tex}
+
+% 原创性声明和授权说明
+\include{chap/Declaration.tex}
+
+% AI工具使用说明
+\include{chap/AI_Declaration.tex}
+
+
+\setlength{\headwidth}{146mm} %设置页眉宽度
+\newgeometry{left=3.2cm,right=3.2cm,top=3.5cm,bottom=3.5cm} %定义正文页间距
+
+% 致谢
+\include{chap/Acknowledgements.tex}
+
+\frontmatter %开始前面部分，从此页码为罗马数字
+\pagenumbering{Roman}
+
+\ctexset{chapter={format=\zihao{-3}\heiti\centering}} % 将前言部分（目次、图表目录、缩略词表等）的章标题设置为小三号
+
+\include{chap/Abstract.tex}  %摘要
+
+
+
+\tableofcontents %目次
+% \addcontentsline{toc}{chapter}{\hspace{-2em}目次}
+
+\renewcommand{\listfigurename}{图目录}
+
+\renewcommand{\listtablename}{表目录}
+
+
+% 插图目录，如不需要，删去
+{
+% \let\oldnumberline\numberline%
+\renewcommand\addvspace[1]{} % 添加此行以取消额外垂直间距
+% \renewcommand{\numberline}{\figurename~\oldnumberline}%
+\listoffigures%
+}
+
+% 表格目录，如不需要，删去
+{
+% \let\oldnumberline\numberline%
+\renewcommand\addvspace[1]{} % 添加此行以取消额外垂直间距
+% \renewcommand{\numberline}{\tablename~\oldnumberline}%
+\listoftables%
+}
+
+\include{chap/Abbreviation.tex}  %缩略词表
+
+\mainmatter %开启章节序号计数，重置页码，页码使用阿拉伯数字;
+
+% \ctexset{chapter={format=\zihao{-2}\heiti\centering}} % 恢复正文部分的章标题为小二号
+\ctexset{chapter={format=\zihao{-2}\heiti\raggedright}} % 恢复正文部分的章标题为小二号左对齐
+
+\pagestyle{thesis}
+
+\include{chap/Chapter1.tex}
+\include{chap/Chapter2.tex}
+\include{chap/Chapter3.tex}
+\include{chap/Chapter4.tex}
+\include{chap/Chapter5.tex}
+
+\backmatter %关闭章节序号，对页码没有影响;
+
+
+\ctexset{chapter={format=\zihao{-3}\heiti\centering}}
+
+\chapter*{参考文献}
+
+\addcontentsline{toc}{chapter}{参考文献}
+
+
+\printbibliography[heading=none] 
+
+%\end{spacing}
+\include{chap/Achievements.tex}
+
+\end{document}

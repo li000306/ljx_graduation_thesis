@@ -1,0 +1,473 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{WUTthesis}[A Package used in Writing Thesis by Postgraduates of Wuhan University of Technology]
+
+
+\RequirePackage[text={160mm, 230mm}, left=25mm,right=25mm, vmarginratio=1:1]{geometry} %% 负责版面设计的宏包
+\RequirePackage{fancyhdr} %% 负责控制页眉、页脚相关设置的宏包
+\RequirePackage{xkeyval} %% This package is an extension of the keyval package and offers additional macros for setting keys and declaring and setting class or package options. 
+\RequirePackage{changepage} %% 负责改变版心大小的宏包，提供adjustwidth环境设置封面的版心大小
+\RequirePackage{fontspec} %%设置字体宏包
+% 将目录名称修改为“目次”
+\renewcommand{\contentsname}{目次}
+
+% 统一设置各级标题的字体、字号、对齐方式和段后间距
+\ctexset{
+    chapter = {
+        name = {,},                  % 取消默认的“第x章”前后缀
+        number = \arabic{chapter},   % 编号变为 1, 2, 3
+        format = \zihao{-2}\heiti\raggedright, % 大标题：黑体小二号，左对齐
+        aftername = \hspace{0.5em},  % 序号与文字之间的距离
+        beforeskip = 12pt,           % 段前间距 (可微调)
+        afterskip = 33pt,            % 段后间距：30~36磅取中间值 33pt
+    },
+    section = {
+        format = \zihao{3}\heiti\raggedright,  % 一级节标题：黑体三号，左对齐
+        aftername = \hspace{0.5em},  % 序号与文字之间的距离
+        afterskip = 21pt,            % 段后间距：18~24磅取中间值 21pt
+    },
+    subsection = {
+        format = \zihao{4}\heiti\raggedright,  % 二级节标题：黑体四号，左对齐
+        aftername = \hspace{0.5em},  % 序号与文字之间的距离
+        afterskip = 13.5pt,          % 段后间距：12~15磅取中间值 13.5pt
+    },
+    subsubsection = {
+        format = \zihao{-4}\heiti\raggedright, % 三级节标题：黑体小四号，左对齐
+        aftername = \hspace{0.5em},  % 序号与文字之间的距离
+        afterskip = 7.5pt,           % 段后间距：6~9磅取中间值 7.5pt
+    }
+}
+
+\def\wutChinesetype{}
+\def\wutEnglishtype{}
+\def\wutChinesedegree{}
+\def\wutEnglishdegree{}
+
+\DeclareOptionX{Chinesetype}{\def\wutChinesetype{#1}}
+\ExecuteOptionsX{Chinesetype=工学}% Preset keys, '理学' being the default here
+
+\DeclareOptionX{Englishtype}{\def\wutEnglishtype{#1}}
+\ExecuteOptionsX{Englishtype=Science}% Preset keys, 'Science' being the default here
+
+\DeclareOptionX{Chinesedegree}{\def\wutChinesedegree{#1}}
+\ExecuteOptionsX{Chinesedegree=博士}% Preset keys, '博士' being the default here
+
+\DeclareOptionX{Englishdegree}{\def\wutEnglishdegree{#1}}
+\ExecuteOptionsX{Englishdegree=Doctor}% Preset keys, 'Doctor' being the default here
+
+\DeclareOptionX*{\PackageWarning{WUTthesis}{`\CurrentOption' ignored}}% For unknown options
+\ProcessOptionsX\relax
+
+
+% \setCJKfamilyfont{STZhongsong}{华文中宋}
+\setCJKfamilyfont{STZhongsong}{STZhongsong.ttf}[Path=./, AutoFakeBold]
+\newcommand{\STZhongsong}{\CJKfamily{STZhongsong}} %% 将\CJKfamily{STZhongsong}重新定义为更为简洁的\STZhongsong
+
+
+\fancypagestyle{thesis}{
+  \fancyhf{}
+  \fancyhead[EC]{\color{gray}\zihao{5}\songti XXX大学硕士学位论文}
+  \fancyhead[OC]{\color{gray}\zihao{5}\songti XXX大学硕士学位论文}
+  \fancyfoot[EC, OC]{\thepage}
+  \renewcommand{\headrulewidth}{0.4pt}
+}
+
+\fancypagestyle{myempty}{
+  \fancyhf{} 
+  \fancyfoot[EC, OC]{\thepage} 
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+
+
+
+
+\def\wutclassificationnumber{}
+\newcommand{\WUTclassificationnumber}[1]{\def\wutclassificationnumber{#1}} %% 分类号
+\def\wutconfidentiality{}
+\newcommand{\WUTconfidentiality}[1]{\def\wutconfidentiality{#1}}
+\def\wutUDC{}
+\newcommand{\WUTUDC}[1]{\def\wutUDC{#1}} %% UDC
+\def\wutuniversitycode{}
+\newcommand{\WUTuniversitycode}[1]{\def\wutuniversitycode{#1}} %% 学校代码
+
+
+\def\wutdegreeabbreviation{}
+\newcommand{\WUTdegreeabbreviation}[1]{\def\wutdegreeabbreviation{#1}}
+
+
+
+\def\wutChinesetitle{}
+\newcommand{\WUTChinesetitle}[1]{\def\wutChinesetitle{#1}}
+\def\wutEnglishtitlefirstline{}
+\def\wutEnglishtitlesecondline{}
+\newcommand{\WUTEnglishtitle}[2]{\def\wutEnglishtitlefirstline{#1} \def\wutEnglishtitlesecondline{#2}}
+
+\def\wutauthorChinesename{}
+\def\wutauthorEnglishname{}
+\newcommand{\WUTauthor}[2]{\def\wutauthorChinesename{#1} \def\wutauthorEnglishname{#2}}
+
+\def\wutsupervisorChinesename{}
+\def\wutsupervisorEnglishname{}
+\def\wutsupervisortitle{}
+\def\wutsupervisordegree{}
+\def\wutsupervisororganization{}
+\def\wutsupervisorzipcode{}
+\newcommand{\WUTsupervisor}[6]{\def\wutsupervisorChinesename{#1} \def\wutsupervisorEnglishname{#2} \def\wutsupervisortitle{#3} \def\wutsupervisordegree{#4} \def\wutsupervisororganization{#5} \def\wutsupervisorzipcode{#6}} %% 指导教师：中文姓名、英文姓名、职称、学位、单位名称、邮编
+
+\def\wutvicesupervisorswitch{}
+\def\wutvicesupervisorname{}
+\def\wutvicesupervisortitle{}
+\def\wutvicesupervisordegree{}
+\def\wutvicesupervisororganization{}
+\def\wutvicesupervisorzipcode{}
+\newcommand{\WUTvicesupervisor}[6]{\def\wutvicesupervisorswitch{#1} \def\wutvicesupervisorname{#2} \def\wutvicesupervisortitle{#3} \def\wutvicesupervisordegree{#4} \def\wutvicesupervisororganization{#5} \def\wutvicesupervisorzipcode{#6}} %% 指导教师：有无（on/off）、中文姓名、职称、学位、单位名称、邮编
+
+
+
+
+% ================= 新增封面变量 =================
+\def\wutstudentid{}
+\newcommand{\WUTstudentid}[1]{\def\wutstudentid{#1}} %% 学号
+
+\def\wutresearchdirection{}
+\newcommand{\WUTresearchdirection}[1]{\def\wutresearchdirection{#1}} %% 研究方向
+
+\def\wutcommitteemembersfirstline{}
+\def\wutcommitteememberssecondline{}
+\newcommand{\WUTcommitteemembers}[2]{\def\wutcommitteemembersfirstline{#1} \def\wutcommitteememberssecondline{#2}} %% 答辩委员会委员（支持两行）
+% ================================================
+
+\def\wutmajorChinesename{}
+\def\wutmajorEnglishname{}
+\newcommand{\WUTmajor}[2]{\def\wutmajorChinesename{#1} \def\wutmajorEnglishname{#2}}
+
+\def\wutinstitute{}
+\def\wutinstituteEnglish{}
+\newcommand{\WUTinstitute}[2]{\def\wutinstitute{#1} \def\wutinstituteEnglish{#2}}
+\def\wutcommitteechairman{}
+\newcommand{\WUTcommitteechairman}[1]{\def\wutcommitteechairman{#1}}
+\def\wutfirstreviewer{}
+\def\wutsecondreviewer{}
+\newcommand{\WUTreviewers}[2]{\def\wutfirstreviewer{#1} \def\wutsecondreviewer{#2}}
+\def\wutdegreeorganization{}
+\newcommand{\WUTdegreeorganization}[1]{\def\wutdegreeorganization{#1}} %% 学位授予单位
+\def\wutdateofthesiscompletion{}
+\def\wutdateofthesissubmission{}
+\def\wutdateofthesisdefense{}
+\def\wutdateofdegreeaward{}
+\def\wutdateEnglish{}
+\newcommand{\WUTdates}[5]{\def\wutdateofthesiscompletion{#1} \def\wutdateofthesissubmission{#2} \def\wutdateofthesisdefense{#3} \def\wutdateofdegreeaward{#4} \def\wutdateEnglish{#5}}
+
+
+
+
+\newcommand{\WUTChinesekeywords}[1]{\vspace{\baselineskip}\noindent\textbf{关键词：} #1} 
+\newcommand{\WUTEnglishkeywords}[1]{\vspace{\baselineskip}\noindent\textbf{Key words:} {\fontspec{Times New Roman} #1}} 
+
+
+% \newenvironment{WUTChineseabstract}[1]{
+%     \chapter*{\zihao{-3}基于指令微调与多模态协同的细粒度故障诊断方法研究}
+%     \addcontentsline{toc}{chapter}{\hspace{-2em}摘要}
+% }{\par} %% 中文摘要环境定义，正文中“摘要”二字设置为黑体，字号小三
+
+% \newenvironment{WUTEnglishabstract}[1]{
+%     \chapter*{\zihao{-3}Fine-Grained Fault Diagnosis via Instruction Tuning and Multimodal Synergy}
+%     % \addcontentsline{toc}{chapter}{\hspace{-2em}Fine-Grained Fault Diagnosis via Instruction Tuning and Multimodal Synergy}
+%     \fontspec{Times New Roman}
+% }{\par} %% 英文摘要环境定义，正文中的“Abstract”设置为字号小三
+
+
+% %=======================新致谢格式==============================
+% \newenvironment{WUTacknowledgements}[1]{
+%     % 临时改为居中、黑体小三号
+%     \ctexset{chapter={format=\zihao{-3}\heiti\centering}}
+%     \chapter*{致谢}
+%     \thispagestyle{empty} % 强制抵消 \chapter* 自带的底部页码
+%     % 注意：这里已经去掉了 \addcontentsline，致谢将不再出现在目录中
+%     \kaishu
+% }{\par}
+% %==============================================================
+
+
+% 2. 重定义目次（TOC）格式
+\renewcommand{\contentsname}{目\hspace{1em}次}
+\let\oldtableofcontents\tableofcontents
+\renewcommand{\tableofcontents}{
+	\addcontentsline{toc}{chapter}{目次}
+    % % 进入目录前：改为居中、黑体小三号
+    % \ctexset{chapter={format=\zihao{-3}\heiti\centering}}
+    \oldtableofcontents
+    % % 目录结束后：恢复左对齐、黑体小二号，准备迎接正文
+    % \ctexset{chapter={format=\zihao{-2}\heiti\raggedright}}
+}
+
+% 定义新的摘要环境，替换掉旧的
+\newenvironment{WUTChineseabstract}[1]{%
+	% \ctexset{chapter/format = \centering\heiti\zihao{-3}}% 临时改为居中
+	\chapter*{基于指令微调与多模态协同的细粒度故障诊断方法研究}%
+	% \ctexset{chapter/format = \zihao{-2}\heiti\raggedright}% 恢复左对齐（供后续章节使用）
+	\addcontentsline{toc}{chapter}{摘要}%
+}{\par}
+
+\newenvironment{WUTEnglishabstract}[1]{%
+	% \ctexset{chapter/format = \centering\heiti\zihao{-3}}% 英文摘要同样处理
+	\chapter*{Fine-Grained Fault Diagnosis via Instruction Tuning and Multimodal Synergy}%
+	% \ctexset{chapter/format = \zihao{-2}\heiti\raggedright}% 恢复左对齐
+	%\addcontentsline{toc}{chapter}Abstract}%
+	\fontspec{Times New Roman}%
+}{\par}
+
+% 5. 重定义致谢环境
+\newenvironment{WUTacknowledgements}[1]{
+    % 临时改为居中、黑体小三号
+    \ctexset{chapter={format=\zihao{-3}\heiti\centering}}
+    \chapter*{致\hspace{1em}谢}
+    \thispagestyle{empty} % 强制抵消 \chapter* 自带的底部页码
+    % 注意：这里已经去掉了 \addcontentsline，致谢将不再出现在目录中
+    \kaishu
+    % \begin{adjustwidth}{-3mm}{3mm} % 如果需要调整致谢页的版心，可以取消注释
+}{
+    % \end{adjustwidth}
+    \par
+    % 结束时恢复正文大标题格式
+    \ctexset{chapter={format=\zihao{-2}\heiti\raggedright}}
+}
+% ====================================================
+
+
+\newenvironment{WUTquote}[2][2em]{\setlength{\@tempdima}{#1}\def\chapquote@author{#2}\parshape 1 \@tempdima \dimexpr\textwidth-2\@tempdima\relax\itshape}{\par\normalfont\hfill--- \chapquote@author\hspace*{\@tempdima}\par\bigskip} %% 引述环境定义
+
+
+
+% \newcommand{\WUTmakefirstcover}{
+% \begin{titlepage}
+% \begin{adjustwidth}{-3mm}{3mm}
+% \begin{center}
+% ~ \\
+% % \resizebox{0.6\hsize}{!}{\includegraphics{WUT.jpg}} \\
+% {\zihao{4}\songti (申请工学硕士学位论文)}
+% \vspace{2cm}
+% \begin{spacing}{1.2}
+% \parbox[t]{12cm}{\centering \zihao{1}\heiti \wutChinesetitle}
+% \end{spacing}
+% \vspace{1cm}
+% \begin{spacing}{1.2}
+% % \parbox[t]{18cm}{\centering \zihao{1}\heiti \wutEnglishtitlefirstline \\ \wutEnglishtitlesecondline}
+% \parbox[t]{\textwidth}{\centering \zihao{1}\heiti \wutEnglishtitlefirstline \\ \wutEnglishtitlesecondline}
+% \end{spacing}
+% \end{center}
+% \vspace{4cm}
+% \begin{center}
+% \begin{minipage}[c][4ex]{8.4cm}
+% \begin{spacing}{1.35}
+% \zihao{3}\fangsong 
+% 培养单位：\wutinstitute \\
+% 学科专业：\wutmajorChinesename \\
+% 论文作者：\wutauthorChinesename \\
+% 指导教师：\wutsupervisorChinesename{} \wutsupervisortitle
+% \end{spacing}
+% \end{minipage}
+% \end{center}
+% \vspace{5.5cm}
+% \begin{center}
+% {\zihao{3} \heiti \wutdateofthesiscompletion}
+% \end{center}
+% \end{adjustwidth}
+% \end{titlepage}
+% }
+
+
+\newcommand{\WUTmakefirstcover}{
+\begin{titlepage}
+\begin{adjustwidth}{-3mm}{3mm}
+\begin{center}
+~ \\
+% \resizebox{0.6\hsize}{!}{\includegraphics{WUT.jpg}} \\
+{\zihao{4}\songti (申请工学硕士学位论文)}
+\vspace{2cm}
+\begin{spacing}{1.2}
+\parbox[t]{12cm}{\centering \zihao{1}\heiti \wutChinesetitle}
+\end{spacing}
+\vspace{1cm}
+\begin{spacing}{1.2}
+% \parbox[t]{18cm}{\centering \zihao{1}\heiti \wutEnglishtitlefirstline \\ \wutEnglishtitlesecondline}
+\parbox[t]{\textwidth}{\centering \zihao{1}\heiti \wutEnglishtitlefirstline \\ \wutEnglishtitlesecondline}
+\end{spacing}
+\end{center}
+\vspace{4cm}
+\begin{center}
+\begin{minipage}[c][4ex]{8.4cm}
+{\fontsize{16pt}{30pt}\linespread{1}\selectfont\fangsong 
+培养单位：\wutinstitute \\
+学科专业：\wutmajorChinesename \\
+论文作者：\wutauthorChinesename \\
+指导教师：\wutsupervisorChinesename{} \wutsupervisortitle\par}
+\end{minipage}
+\end{center}
+\vspace{5.5cm}
+\begin{center}
+{\zihao{3} \heiti \wutdateofthesiscompletion}
+\end{center}
+\end{adjustwidth}
+\end{titlepage}
+}
+
+
+% \newcommand{\WUTmakesecondcover}{
+% \begin{titlepage}
+% \begin{center}
+% \begin{minipage}[t]{147mm}
+% \begin{minipage}[t][20mm][t]{62mm}
+% \makebox[27mm][s]{{\kaishu\zihao{4} 中\hfill 国\hfill 分\hfill 类\hfill 号}} \uline{\makebox[30mm]{\wutclassificationnumber}} \\
+% \makebox[27mm][s]{UDC{\kaishu\zihao{4} 分\hfill 类\hfill 号}} \uline{\makebox[30mm]{\wutUDC}}
+% \end{minipage}
+% \hfill
+% \begin{minipage}[t][20mm][t]{62mm}
+% \raggedleft
+% \makebox[22mm][s]{{\kaishu\zihao{4} 学\hfill 校\hfill 代\hfill 码}} \uline{\makebox[30mm]{\wutuniversitycode}} \\
+% \makebox[22mm][s]{{\kaishu\zihao{4} 密\hfill 级}} \uline{\makebox[30mm]{\wutconfidentiality}} 
+% \end{minipage}
+% \end{minipage}
+% \end{center}
+% \vspace{10mm}
+% \begin{center}
+% % \resizebox{0.6\hsize}{!}{\includegraphics{WUT.jpg}} \\
+% \vspace{5mm}
+% {\zihao{1}\STZhongsong \makebox[60mm][s]{硕士学位论文}}
+% \end{center}
+% \vspace{15mm}
+% \begin{center}
+% \begin{spacing}{1.5}
+% \zihao{4}\STZhongsong
+% \noindent 题目 \uline{\makebox[136mm]{\kaishu\wutChinesetitle}} \\
+% \noindent\begin{minipage}[c][20mm][c]{10mm}
+% \vspace{5mm}
+% \begin{spacing}{1.0}
+% \zihao{4}
+% 英文 \\
+% 题目
+% \end{spacing}
+% \end{minipage}
+% \begin{minipage}[c][20mm][c]{136mm}
+% \vspace{5mm}
+% \begin{spacing}{1.0}
+% \makebox[136mm]{\wutEnglishtitlefirstline} \\
+% \uline{\makebox[136mm]{\wutEnglishtitlesecondline}}
+% \end{spacing}
+% \end{minipage} \\
+% \noindent 论文作者 \hspace{5mm} \uline{\makebox[46mm]{\kaishu\wutauthorChinesename}} 学号 \hspace{1mm} \uline{\makebox[60mm]{\kaishu XXXXXX}} \\
+% \noindent\begin{minipage}[c][19mm][c]{26mm}
+% 指导教师
+% \end{minipage}
+% \begin{minipage}[c][19mm][c]{121mm}
+% 姓名 \uline{\makebox[35mm]{\kaishu\wutsupervisorChinesename}} 职称 \uline{\makebox[25mm]{\kaishu\wutsupervisortitle}} 学位 \uline{\makebox[25mm]{\kaishu\wutsupervisordegree}} \\
+% 单位 \uline{\makebox[72mm]{\kaishu\wutsupervisororganization}} 邮编 \uline{\makebox[25mm]{\kaishu\wutsupervisorzipcode}}
+% \end{minipage} \\
+% \ifthenelse{\equal{\wutvicesupervisorswitch}{on}}{
+% \vspace{-2mm}\begin{minipage}[c][19mm][c]{25mm}
+% 副指导教师
+% \end{minipage}
+% \begin{minipage}[c][19mm][c]{121mm}
+% 姓名 \uline{\makebox[45mm]{\kaishu\wutvicesupervisorname}} 职称 \uline{\makebox[20mm]{\kaishu\wutvicesupervisortitle}} 学位 \uline{\makebox[20mm]{\kaishu\wutvicesupervisordegree}} \\
+% 单位名称 \uline{\makebox[68mm]{\kaishu\wutvicesupervisororganization}} 邮编 \uline{\makebox[20mm]{\kaishu\wutvicesupervisorzipcode}}
+% \end{minipage} \\}{}
+% % \noindent 申请学位级别 \uline{\makebox[42mm]{\kaishu \wutChinesedegree}} 学科专业名称 \uline{\makebox[42mm]{\kaishu\wutmajorChinesename}} \\
+% \noindent 学科专业名称 \uline{\makebox[42mm]{\kaishu\wutmajorChinesename}} 研究方向 \hspace{9mm} \uline{\makebox[43mm]{\kaishu 系统故障诊断}} \\
+% \noindent 论文提交日期 \uline{\makebox[42mm]{\kaishu\wutdateofthesissubmission}} 论文答辩日期 \uline{\makebox[43mm]{\kaishu\wutdateofthesisdefense}} \\
+% \noindent 培养单位 \hspace{9mm} \uline{\makebox[42mm]{\kaishu\wutdegreeorganization}} 学位授予日期 \uline{\makebox[43mm]{\kaishu\wutdateofdegreeaward}} \\
+
+% \noindent 答辩委员会主席 \uline{\makebox[37mm]{\kaishu XXX教授}} 评阅人 \hspace{15mm}\uline{\makebox[43mm]{\kaishu\wutfirstreviewer}} \\
+
+
+% \noindent 答辩委员会委员 \uline{\makebox[112.5mm]{\kaishu XXX、XXX}}
+
+% \begin{minipage}[t][25mm][t]{147mm}
+% \hspace{34.5mm} \uline{\makebox[112.5mm]{\kaishu XXX、XXX}}
+% \end{minipage} \\
+
+
+% \end{spacing}
+% {\zihao{4}\STZhongsong\wutdateofthesiscompletion}
+% \end{center}
+% \end{titlepage}}
+
+
+\newcommand{\WUTmakesecondcover}{
+\begin{titlepage}
+\vspace*{0.5\baselineskip}
+\begin{center}
+\begin{minipage}[t]{147mm}
+{\fontsize{13pt}{20pt}\linespread{1}\selectfont\kaishu
+\begin{minipage}[t][20mm][t]{62mm}
+\makebox[27mm][s]{中\hfill 国\hfill 分\hfill 类\hfill 号} \uline{\makebox[30mm]{\wutclassificationnumber}} \\
+\makebox[27mm][s]{UDC分\hfill 类\hfill 号} \uline{\makebox[30mm]{\wutUDC}}
+\end{minipage}
+\hfill
+\begin{minipage}[t][20mm][t]{62mm}
+\raggedleft
+\makebox[22mm][s]{学\hfill 校\hfill 代\hfill 码} \uline{\makebox[30mm]{\wutuniversitycode}} \\
+\makebox[22mm][s]{密\hfill 级} \uline{\makebox[30mm]{\wutconfidentiality}} 
+\end{minipage}\par}
+\end{minipage}
+\end{center}
+\vspace{10mm}
+\begin{center}
+% \resizebox{0.6\hsize}{!}{\includegraphics{WUT.jpg}} \\
+\vspace{0.5\baselineskip}
+{\zihao{1}\STZhongsong \makebox[60mm][s]{硕士学位论文}}
+\end{center}
+\vspace{15mm}
+\begin{center}
+\begin{spacing}{1.5}
+\zihao{4}\STZhongsong
+\noindent 题目 \uline{\makebox[136mm]{\kaishu\wutChinesetitle}} \\
+\noindent\begin{minipage}[c][20mm][c]{10mm}
+\vspace{5mm}
+\begin{spacing}{1.0}
+\zihao{4}
+英文 \\
+题目
+\end{spacing}
+\end{minipage}
+\begin{minipage}[c][20mm][c]{136mm}
+\vspace{5mm}
+\begin{spacing}{1.0}
+\makebox[136mm]{\wutEnglishtitlefirstline} \\
+\uline{\makebox[136mm]{\wutEnglishtitlesecondline}}
+\end{spacing}
+\end{minipage} \\
+\noindent 论文作者 \hspace{5mm} \uline{\makebox[46mm]{\kaishu\wutauthorChinesename}} 学号 \hspace{1mm} \uline{\makebox[60mm]{\kaishu XXXXXX}} \\
+\noindent\begin{minipage}[c][19mm][c]{26mm}
+指导教师
+\end{minipage}
+\begin{minipage}[c][19mm][c]{121mm}
+姓名 \uline{\makebox[35mm]{\kaishu\wutsupervisorChinesename}} 职称 \uline{\makebox[25mm]{\kaishu\wutsupervisortitle}} 学位 \uline{\makebox[25mm]{\kaishu\wutsupervisordegree}} \\
+单位 \uline{\makebox[72mm]{\kaishu\wutsupervisororganization}} 邮编 \uline{\makebox[25mm]{\kaishu\wutsupervisorzipcode}}
+\end{minipage} \\
+\ifthenelse{\equal{\wutvicesupervisorswitch}{on}}{
+\vspace{-2mm}\begin{minipage}[c][19mm][c]{25mm}
+副指导教师
+\end{minipage}
+\begin{minipage}[c][19mm][c]{121mm}
+姓名 \uline{\makebox[45mm]{\kaishu\wutvicesupervisorname}} 职称 \uline{\makebox[20mm]{\kaishu\wutvicesupervisortitle}} 学位 \uline{\makebox[20mm]{\kaishu\wutvicesupervisordegree}} \\
+单位名称 \uline{\makebox[68mm]{\kaishu\wutvicesupervisororganization}} 邮编 \uline{\makebox[20mm]{\kaishu\wutvicesupervisorzipcode}}
+\end{minipage} \\}{}
+% \noindent 申请学位级别 \uline{\makebox[42mm]{\kaishu \wutChinesedegree}} 学科专业名称 \uline{\makebox[42mm]{\kaishu\wutmajorChinesename}} \\
+\noindent 学科专业名称 \uline{\makebox[42mm]{\kaishu\wutmajorChinesename}} 研究方向 \hspace{9mm} \uline{\makebox[43mm]{\kaishu 系统故障诊断}} \\
+\noindent 论文提交日期 \uline{\makebox[42mm]{\kaishu\wutdateofthesissubmission}} 论文答辩日期 \uline{\makebox[43mm]{\kaishu\wutdateofthesisdefense}} \\
+\noindent 培养单位 \hspace{9mm} \uline{\makebox[42mm]{\kaishu\wutdegreeorganization}} 学位授予日期 \uline{\makebox[43mm]{\kaishu\wutdateofdegreeaward}} \\
+
+\noindent 答辩委员会主席 \uline{\makebox[37mm]{\kaishu XXX教授}} 评阅人 \hspace{15mm}\uline{\makebox[43mm]{\kaishu\wutfirstreviewer}} \\
+
+
+\noindent 答辩委员会委员 \uline{\makebox[112.5mm]{\kaishu XXX、XXX}}
+
+\begin{minipage}[t][25mm][t]{147mm}
+\hspace{34.5mm} \uline{\makebox[112.5mm]{\kaishu XXX、XXX}}
+\end{minipage} \\
+
+
+\end{spacing}
+{\zihao{4}\STZhongsong\wutdateofthesiscompletion}
+\end{center}
+\end{titlepage}}

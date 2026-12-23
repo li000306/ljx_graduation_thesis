@@ -1,0 +1,33 @@
+# LaTeX compilation artifacts
+*.aux
+*.bcf
+*.blg
+*.bbl
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.run.xml
+*.toc
+*.xdv
+*.synctex.gz
+*-SAVE-ERROR
+
+# Editor and temporary files
+.vscode/
+tmp/
+*~
+*.bak
+
+# Generated PDFs: keep only the current deliverable
+output/*
+!output/pdf/
+output/pdf/*
+!output/pdf/毕业论文_最终版.pdf
+
+# Do not version root-level historical build PDFs
+main.pdf
+main0525-1.pdf
+zyx硕士学位论文.pdf

@@ -1,0 +1,208 @@
+\chapter{内容驱动分布式图像压缩算法}
+
+双相机视觉系统能够从不同视角采集具有高度相关性的图像，并将其传输至中心节点进行联合重建。受边缘设备算力、通信带宽和独立采集方式的限制，两台相机在编码阶段通常无法访问对方视图。当码率受限时，若仍采用空间均匀的量化精度，目标边界、纹理等信息量较高的区域容易产生明显失真；同时，若中心端未能充分利用两视图的互补信息，重建质量将进一步受限。
+
+针对上述问题，本章提出一种面向边云协同重建的内容驱动分布式图像压缩方法。该方法遵循“边端独立编码、中心联合重建”的分布式压缩范式：边端利用解码后的超先验特征预测空间内容自适应尺度，并在不额外传输重要性图的条件下完成量化与熵模型的联合调制；中心端在恢复两个视图的潜在表示后，通过轻量级跨视图细化模块挖掘互补结构信息。与基于统一量化精度的压缩方式相比，所提方法能够将更多编码精度分配给结构和纹理显著的区域，从而改善低码率条件下的重建质量。
+
+本章内容安排如下：第2.1节介绍所提方法的整体架构；第2.2节阐述内容自适应调制机制；第2.3节介绍轻量级跨视图细化模块与率失真优化目标；第2.4节给出实验设置及结果分析；第2.5节对本章进行小结。
+
+\section{整体架构}
+
+如图\ref{fig:cdic-framework}所示，所提方法由两个相同且相互独立的边端编码分支和一个中心联合重建分支构成。对于左右视图$x_l$和$x_r$，每个边端先采用分析变换$g_a(\cdot)$获得主潜在表示$y_v$，再通过超分析变换$h_a(\cdot)$获得超潜在表示$z_v$，其中$v\in\{l,r\}$。超潜在表示经熵编码后在边端本地解码得到$\hat z_v$，随后由超解码器$h_s(\cdot)$恢复超先验特征$\phi_v$。超先验模型能够为潜在表示的空间统计分布提供有效先验\cite{balle2018variational,minnen2018joint}。
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{%
+        \begin{tikzpicture}[font=\small,
+            box/.style={draw, rounded corners=2pt, align=center, minimum height=0.75cm, minimum width=1.65cm},
+            smallbox/.style={draw, rounded corners=2pt, align=center, minimum height=0.62cm, minimum width=1.35cm}]
+            \node[box] (xl) at (0,1.25) {左相机\\$x_l$};
+            \node[box] (xr) at (0,-1.25) {右相机\\$x_r$};
+            \node[box] (el) at (2.35,1.25) {独立编码\\$g_a,h_a$};
+            \node[box] (er) at (2.35,-1.25) {独立编码\\$g_a,h_a$};
+            \node[smallbox] (cl) at (4.8,1.25) {CAM\\量化与熵编码};
+            \node[smallbox] (cr) at (4.8,-1.25) {CAM\\量化与熵编码};
+            \node[box] (bl) at (7.05,1.25) {码流\\$(\hat y_l,\hat z_l)$};
+            \node[box] (br) at (7.05,-1.25) {码流\\$(\hat y_r,\hat z_r)$};
+            \node[box] (dc) at (9.55,0) {中心端熵解码\\与逆调制};
+            \node[box] (lcrm) at (12.1,0) {LCRM\\跨视图细化};
+            \node[box] (out) at (14.5,0) {联合重建\\$(\hat x_l,\hat x_r)$};
+            \draw[->,thick] (xl) -- (el);
+            \draw[->,thick] (xr) -- (er);
+            \draw[->,thick] (el) -- (cl);
+            \draw[->,thick] (er) -- (cr);
+            \draw[->,thick] (cl) -- (bl);
+            \draw[->,thick] (cr) -- (br);
+            \draw[->,thick] (bl.east) -- (dc.north west);
+            \draw[->,thick] (br.east) -- (dc.south west);
+            \draw[->,thick] (dc) -- (lcrm);
+            \draw[->,thick] (lcrm) -- (out);
+        \end{tikzpicture}%
+    }
+    \caption{所提方法的双相机边云协同压缩与重建框架}
+    \label{fig:cdic-framework}
+\end{figure}
+
+边端与中心端均可由同一份已解码的$\hat z_v$恢复尺度图，因此不需要额外传输控制图或重要性图。边端仅发送每个视图的主码流与超先验码流；中心端采用相同参数、相同数值设置和相同解码顺序恢复潜在表示。在两个潜在表示均完成熵解码后，中心端才执行跨视图信息交互。该设计既保证了边端编码的独立性，也将跨视图协同限制在拥有两个码流的中心节点。
+
+\section{内容自适应调制机制}
+
+\subsection{空间尺度预测}
+
+低码率条件下，图像不同区域对量化误差的敏感程度存在显著差异。为使编码精度与局部内容相适配，所提方法从超先验特征$\phi_v$中预测单通道空间响应$M_v$，并通过平移和归一化得到正的尺度图$S_v$：
+\begin{equation}
+    M_v=f_{\mathrm{CAM}}(\phi_v),\quad M_v\in(0,1)^{1\times h\times w},
+    \label{eq:cdic-map}
+\end{equation}
+\begin{equation}
+    S_v(i,j)=\frac{0.5+M_v(i,j)}
+    {\frac{1}{hw}\sum_{a,b}[0.5+M_v(a,b)]}.
+    \label{eq:cdic-scale}
+\end{equation}
+
+式\eqref{eq:cdic-scale}使尺度图的空间均值保持为1，因而其作用是重新分配局部编码精度，而不是简单地整体增大或缩小码率。对于边界、纹理等重要区域，模型可学习到较大的$S_v$；对于平坦或冗余区域，则可使用较小的$S_v$。由于$\phi_v$由已传输并解码的$\hat z_v$获得，边端与中心端能够无歧义地再生相同的$S_v$。
+
+\subsection{量化调制与熵模型调制}
+
+设$\mu_v$和$\sigma_v$分别为由超先验及已解码因果上下文预测得到的高斯分布均值和标准差。不同于直接对$y_v$进行统一步长量化，所提方法首先对均值中心化残差进行尺度调制：
+\begin{equation}
+    u_v=S_v\odot(y_v-\mu_v),\quad
+    k_v=\lfloor u_v\rceil,\quad
+    \hat y_v=\mu_v+\frac{k_v}{S_v},
+    \label{eq:cdic-quantization}
+\end{equation}
+其中，$\odot$表示逐元素相乘，$k_v$为实际熵编码的离散符号。由式\eqref{eq:cdic-quantization}可知，原潜在域的等效量化步长为$1/S_v$：较大的$S_v$对应更细的量化步长，从而降低关键区域的量化误差。
+
+量化符号的概率模型亦需与尺度调制保持一致。若中心化残差满足$y_v-\mu_v\sim\mathcal{N}(0,\sigma_v^2)$，则有$u_v\sim\mathcal{N}(0,(S_v\sigma_v)^2)$。离散符号$n$的概率写为：
+\begin{equation}
+    p(k_v=n\mid\phi_v,c_v)=
+    \Phi\left(\frac{n+\frac{1}{2}}{S_v\sigma_v}\right)-
+    \Phi\left(\frac{n-\frac{1}{2}}{S_v\sigma_v}\right),
+    \label{eq:cdic-entropy}
+\end{equation}
+其中，$c_v$为因果上下文，$\Phi(\cdot)$为标准正态分布累积分布函数。较大的$S_v$会使概率分布更分散，通常对应更高的码率开销；因而量化调制与熵模型调制共同实现了“以比特换精度”的内容自适应分配。该设计与超先验和上下文联合熵建模的思想相兼容\cite{minnen2018joint,cheng2020learned}。
+
+\section{轻量级跨视图细化与优化目标}
+
+\subsection{轻量级跨视图细化模块}
+
+中心端获得左右视图的$\hat y_l$与$\hat y_r$后，采用轻量级跨视图细化模块（Lightweight Cross-view Refinement Module, LCRM）进一步挖掘两者的互补结构信息。以左视图为目标、右视图为参考为例，先通过特征嵌入得到$U_l=B_l(\hat y_l)$和$U_r=B_r(\hat y_r)$，再构造查询、键和值：
+\begin{equation}
+    Q_l=C_q(U_l),\quad K_r=C_k(U_r),\quad V_r=C_v(U_r).
+    \label{eq:cdic-qkv}
+\end{equation}
+
+对于目标位置$p=(i,j)$，LCRM仅在参考视图的同行或同列位置集合$\mathcal{N}(p)$中计算关联，而不构造全局二维注意力矩阵。相似度、归一化权重和聚合特征分别为：
+\begin{equation}
+    e_{p,q}=Q_l(p)^\top K_r(q),\quad
+    A_{l\leftarrow r}(p,q)=
+    \frac{\exp(e_{p,q})}
+    {\sum_{q'\in\mathcal{N}(p)}\exp(e_{p,q'})},
+    \label{eq:cdic-attention}
+\end{equation}
+\begin{equation}
+    G_{l\leftarrow r}(p)=\sum_{q\in\mathcal{N}(p)}
+    A_{l\leftarrow r}(p,q)V_r(q),\quad
+    \hat y_l^{\mathrm{out}}=U_l+R\big(\mathrm{Concat}[U_l,G_{l\leftarrow r}]\big).
+    \label{eq:cdic-refinement}
+\end{equation}
+
+右视图采用对称路径完成细化。相较于全局空间注意力的$O((hw)^2)$复杂度，行列稀疏邻域仅需处理$hw(h+w-1)$个关联位置，可在保持跨视图结构交互能力的同时降低计算与存储负担。
+
+\subsection{率失真优化目标}
+
+所提方法在两个视图上联合优化码率和失真。以$R_{y_v}$、$R_{z_v}$分别表示主潜在表示和超潜在表示的期望码率，令$D(\cdot,\cdot)$表示失真度量，则训练目标为：
+\begin{equation}
+    \mathcal{L}=
+    \frac{1}{2HW}\sum_{v\in\{l,r\}}(R_{y_v}+R_{z_v})
+    +\frac{\lambda}{2}\sum_{v\in\{l,r\}}D(x_v,\hat x_v),
+    \label{eq:cdic-rd}
+\end{equation}
+其中，$H$和$W$为单个视图的高和宽，$\lambda$用于调节码率和失真之间的权衡。以PSNR为优化目标时采用均方误差；以MS-SSIM为优化目标时采用$1-\mathrm{MS\mbox{-}SSIM}$。在测试阶段，码率由实际熵编码得到的字节长度计算，而非仅使用概率模型的估计值。
+
+\section{实验设置与结果分析}
+
+\subsection{实验配置}
+
+实验在InStereo2K和Cityscapes立体图像数据集上开展。InStereo2K包含1608对训练图像、402对验证图像和50对测试图像\cite{bao2020instereo2k}；Cityscapes包含2975对训练图像、500对验证图像和1525对测试图像\cite{cordts2016cityscapes}。训练时从图像中随机裁剪$256\times256$图像块，并使用随机水平翻转增强。模型采用Adam优化器\cite{kingma2014adam}，初始学习率设为$10^{-4}$，每100个训练周期衰减为原来的一半，批量大小设置为16，每个码率点训练400个周期。
+
+对于MSE优化模型，$\lambda$取$\{16,32,64,128,256,512,1024\}$；对于MS-SSIM优化模型，$\lambda$取$\{2,4,8,16,32,64\}$。实验报告实际比特率、PSNR和MS-SSIM，其中实际比特率定义为：
+\begin{equation}
+    \mathrm{bpp}_{\mathrm{actual}}=
+    \frac{8(B_{y_l}+B_{z_l}+B_{y_r}+B_{z_r})}{2HW}.
+    \label{eq:cdic-bpp}
+\end{equation}
+本章将所提方法与代表性的分布式、立体和传统编码方法进行比较，包括LDMIC\cite{zhang2023ldmic}、SASIC\cite{wodlinger2022sasic}、BPG、HEVC和VVC。PSNR与MS-SSIM分别用于衡量像素级保真度与结构相似性\cite{fardo2016formal,wang2003multiscale}。
+
+\subsection{对比实验}
+
+实验结果表明，所提方法在两个数据集的低码率区域均取得了具有竞争力的率失真性能。在0.04 bpp处，所提方法相较SASIC在InStereo2K和Cityscapes上分别取得1.02 dB和1.22 dB的PSNR增益；相较CAMSIC的增益分别为1.35 dB和0.76 dB。在0.10 bpp处，所提方法相较LDMIC在两个数据集上的MS-SSIM增益分别为0.54 dB和0.92 dB。
+
+从重建结果看，CAM在物体轮廓和纹理丰富区域产生较大的尺度响应，使这些区域获得更细的量化精度；LCRM则通过中心端跨视图信息交互改善了结构边界和局部纹理的恢复。所提模型包含14.57 M参数。在$\lambda=32$模型、每个视图裁剪为$512\times512$的条件下，边端CPU编码平均耗时为4.451 s/视图，中心端CPU熵解码和GPU联合重建分别耗时19.864 s/立体图像对和0.229 s/立体图像对。
+
+\begin{table}[htbp]
+    \centering
+    \caption{所提方法的分阶段运行时间}
+    \label{tab:cdic-timing}
+    \resizebox{\textwidth}{!}{%
+        \begin{tabular}{ccc}
+            \toprule
+            边端CPU编码（s/视图） & 中心端CPU熵解码（s/图像对） & 中心端GPU联合重建（s/图像对） \\
+            \midrule
+            4.451 & 19.864 & 0.229 \\
+            \bottomrule
+        \end{tabular}%
+    }
+\end{table}
+
+\subsection{消融实验}
+
+为验证CAM和LCRM的有效性，以不包含二者的基础模型作为对照。表\ref{tab:cdic-module-ablation}给出不同模块组合相对于完整模型的BD指标，其中完整模型为锚点，数值越大表示性能越好。结果显示，CAM和LCRM均能提升两个数据集上的率失真性能，且CAM提供了更显著的单模块增益；两者结合后取得最佳性能。
+
+\begin{table}[htbp]
+    \centering
+    \caption{模块消融实验结果}
+    \label{tab:cdic-module-ablation}
+    \resizebox{\textwidth}{!}{%
+        \begin{tabular}{lcccc}
+            \toprule
+            \multirow{2}{*}{方法} & \multicolumn{2}{c}{InStereo2K} & \multicolumn{2}{c}{Cityscapes} \\
+            \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+            & BD-PSNR（dB） & BD-MS-SSIM（dB） & BD-PSNR（dB） & BD-MS-SSIM（dB） \\
+            \midrule
+            Base & -0.8389 & -1.2523 & -1.0276 & -1.8356 \\
+            Base + LCRM & -0.4491 & -0.8804 & -0.5979 & -1.2145 \\
+            Base + CAM & -0.2595 & -0.3374 & -0.2864 & -0.6357 \\
+            完整模型 & \textbf{0} & \textbf{0} & \textbf{0} & \textbf{0} \\
+            \bottomrule
+        \end{tabular}%
+    }
+\end{table}
+
+进一步将CAM拆分为量化调制（Q）和熵模型调制（E）两条路径。实验表明，两条路径均能够缩小基础模型与完整模型之间的性能差距；只有同时在量化与熵模型中使用尺度图，才能使编码精度分配与概率建模保持一致，并获得完整的性能增益。
+
+\begin{table}[htbp]
+    \centering
+    \caption{CAM路径消融实验结果}
+    \label{tab:cdic-cam-ablation}
+    \resizebox{\textwidth}{!}{%
+        \begin{tabular}{lcccc}
+            \toprule
+            \multirow{2}{*}{方法} & \multicolumn{2}{c}{InStereo2K} & \multicolumn{2}{c}{Cityscapes} \\
+            \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+            & BD-PSNR（dB） & BD-MS-SSIM（dB） & BD-PSNR（dB） & BD-MS-SSIM（dB） \\
+            \midrule
+            Base & -0.4491 & -0.8804 & -0.5979 & -1.2145 \\
+            Base + Q & -0.0694 & -0.3374 & -0.2164 & -0.3357 \\
+            Base + E & -0.2595 & -0.4914 & -0.3091 & -0.6981 \\
+            Base + Q + E & \textbf{0} & \textbf{0} & \textbf{0} & \textbf{0} \\
+            \bottomrule
+        \end{tabular}%
+    }
+\end{table}
+
+\section{本章小结}
+
+本章针对低码率双相机传输中空间编码精度难以按内容自适应分配、中心端跨视图互补信息利用不足的问题，提出了内容驱动分布式图像压缩方法。该方法在边端以解码超先验为条件生成尺度图，并将尺度同时用于中心化残差量化和熵模型调制，使边端与中心端在不传输额外控制图的条件下保持一致。中心端的LCRM模块采用行列稀疏的跨视图关联机制，对两个熵解码潜在表示进行轻量级细化。
+
+实验结果表明，所提方法在InStereo2K和Cityscapes数据集的低码率区域具有较好的率失真性能；模块与路径消融实验验证了CAM和LCRM的独立贡献，以及量化调制与熵模型调制协同设计的必要性。该方法为带宽受限的双相机边云协同视觉系统提供了一种兼顾独立编码和联合重建的可行方案。
