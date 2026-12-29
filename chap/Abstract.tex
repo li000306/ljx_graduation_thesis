@@ -1,23 +1,25 @@
 \begin{WUTChineseabstract}
 
-\noindent\songtibf{\heiti 摘要：}边云协同视觉系统需要对多个边缘节点采集的相关图像进行压缩与传输。分布式图像压缩通过各节点独立编码和中心端联合重建，在减少编码端信息交互的同时利用视图间相关性。有限码率下，不同区域和潜变量通道的信息保留需求存在差异，而其对最终重建的影响还与联合解码过程有关。同时，跨视图信息的补偿效果受到量化误差和匹配可靠性的共同影响。针对上述问题，本文围绕独立编码约束下的自适应量化与跨视图融合开展研究。
+\noindent\songtibf{\heiti 摘要：}随着边云协同视觉系统的发展，多节点采集的相关图像需要在有限传输带宽下完成高效压缩与联合重建。分布式图像压缩通过边缘端独立编码、中心端联合解码，兼顾设备间的信息交互约束与视图间相关性的利用。然而，不同区域的内容特征和重建难度存在差异，如何合理调节量化精度，提高有限编码资源的利用效率，仍是需要研究的问题。同时，编码过程中形成的量化精度分布可以为联合重建提供辅助信息，但原有跨视图融合结构尚未显式利用这一条件，编码端的内容自适应量化与解码端的特征补偿仍有进一步衔接的空间。针对上述问题，本文围绕内容自适应量化与量化尺度引导的跨视图重建开展研究。
 
-首先，研究面向边云协同的内容驱动分布式图像压缩方法。在编码端，利用可在编解码两端重建的超先验特征预测空间量化尺度，依据图像内容调节潜变量的量化精度，并对熵模型的概率参数进行相应调制，在无需额外传输重要性图的条件下实现区域差异化编码。在中心端，引入轻量级跨视图细化模块，利用相关视图提供的互补信息改善图像重建。
+首先，提出内容驱动的分布式图像压缩方法。在保持各视图独立编码的条件下，利用可由编解码两端共同获得的超先验特征预测空间重要性，并据此生成内容自适应的量化尺度图，联合调节潜在表示的量化精度与熵模型的概率参数，实现区域差异化编码。在中心解码端，通过轻量级跨视图细化模块利用相关视图的互补信息，改善压缩图像的联合重建质量。该方法在不额外传输重要性图的情况下，将内容建模引入分布式图像压缩过程。
 
-进一步，研究基于失真敏感性引导与量化感知融合的分布式图像压缩方法。在编码端，引入空间与通道分组调制，并利用联合重建失真对潜变量的梯度构建敏感性监督，指导重要性预测与量化精度分配。在解码端，根据可恢复的量化尺度构建量化不确定性表征，将参考特征与量化信息同步对齐，并结合跨视图匹配可靠性自适应调节补偿强度，探索量化精度分配与联合重建的协同优化。
+进一步，提出量化尺度引导的跨视图残差补偿方法。针对解码端虽能从超先验中恢复量化尺度图、原跨视图融合结构却未显式利用该信息的问题，将量化尺度作为特征补偿的条件输入，结合本视图特征与已有跨视图融合残差，构建轻量级自适应补偿模块，学习适应不同局部量化精度的特征修正。左右视图采用共享参数进行对称处理，并保持编码端及熵编码过程不变。训练过程中，使用真实码流解码得到的潜在特征优化解码器，使量化精度信息参与联合重建，无需增加额外传输比特。
 
-本文在边端独立编码、中心端联合解码的框架下，研究内容差异、重建敏感性与跨视图补偿之间的关系，为有限传输预算下的多视图图像压缩提供方法设计与实验分析。
+实验结果表明，所提出的方法能够在保持分布式独立编码约束的同时改善图像重建质量。在 InStereo2K 测试集50对图像的真实码流评测中，解码端优化方案在相同码率下，相较原 CDIC 模型的平均峰值信噪比提高约0.24 dB，学习感知图像块相似性距离降低约4.56\%。同结构消融实验进一步表明，引入量化尺度信息可使峰值信噪比额外提高约0.033 dB，验证了显式利用局部量化精度辅助特征补偿的有效性。本文研究为有限带宽条件下相关图像的高效编码与联合重建提供了方法参考。
 
 \end{WUTChineseabstract}
-\WUTChinesekeywords{分布式图像压缩；自适应量化；失真敏感性；跨视图融合；联合重建}
+\WUTChinesekeywords{分布式图像压缩；内容自适应量化；量化尺度；跨视图融合；残差补偿}
 
 \begin{WUTEnglishabstract}
 
-\noindent\songtibf{\heiti Abstract:} Edge-cloud collaborative vision systems require compression and transmission of correlated images from multiple edge nodes. Distributed image compression combines independent edge coding with central joint reconstruction, reducing encoder-side communication while exploiting inter-view correlation. Under limited rates, preservation needs vary across spatial regions and latent channels, and their reconstruction impact also depends on joint decoding. Cross-view compensation is further affected by quantization error and matching reliability. This thesis studies adaptive quantization and cross-view fusion under independent encoding constraints.
+\noindent\songtibf{\heiti Abstract:} Edge-cloud vision systems require efficient compression and joint reconstruction of correlated images under limited bandwidth. Distributed image compression exploits inter-view correlation through independent edge encoding and central joint decoding. Variations in image content and reconstruction difficulty call for adaptive quantization, while the resulting quantization scales can also inform cross-view reconstruction.
 
-First, a content-driven distributed image compression method for edge-cloud collaboration is investigated. Spatial quantization scales are predicted from hyperprior features that can be reconstructed at both the encoder and decoder. The predicted scales adapt latent quantization precision according to image content and modulate the entropy-model probability parameters, enabling region-differentiated coding without an additional transmitted importance map. A lightweight cross-view refinement module at the central node uses complementary information from correlated views to improve reconstruction.
+First, a content-driven distributed image compression method predicts spatial importance from hyperprior features available at both encoder and decoder. The resulting scale map modulates latent quantization and entropy-model probability parameters, enabling spatially adaptive coding without transmitting an additional importance map. A lightweight cross-view refinement module exploits complementary information at the central decoder.
 
-Further, a distributed image compression method with distortion-sensitivity guidance and quantization-aware fusion is studied. At the encoder, spatial and channel-group modulation is combined with sensitivity supervision derived from gradients of joint reconstruction distortion with respect to latent variables, guiding importance prediction and precision allocation. At the decoder, recoverable quantization scales provide an uncertainty representation; their alignment with reference features, together with matching reliability, regulates cross-view compensation. The design coordinates quantization allocation and joint reconstruction.
+Second, a quantization-scale-guided cross-view residual compensation method uses the recovered scale map as a conditioning input. A lightweight module combines it with current-view features and the existing cross-view fusion residual to adapt feature correction to local quantization precision. Shared parameters are used symmetrically for both views, while the encoder and entropy coding remain unchanged. The decoder is optimized using latent features decoded from real bitstreams, without additional transmitted bits.
+
+On 50 test pairs from InStereo2K, real-bitstream evaluation shows that the decoder optimization increases average peak signal-to-noise ratio by approximately 0.24 dB and reduces the learned perceptual image patch similarity distance by approximately 4.56\% at the same rate relative to the original CDIC model. A same-architecture ablation shows an additional gain of approximately 0.033 dB from scale information.
 
 \end{WUTEnglishabstract}
-\WUTEnglishkeywords{Distributed image compression; Adaptive quantization; Distortion sensitivity; Cross-view fusion; Joint reconstruction}
+\WUTEnglishkeywords{Distributed image compression; Content-adaptive quantization; Quantization scale; Cross-view fusion; Residual compensation}
