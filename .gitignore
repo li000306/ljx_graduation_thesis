@@ -25,7 +25,7 @@ tmp/
 output/*
 !output/pdf/
 output/pdf/*
-!output/pdf/毕业论文_最新修订.pdf
+!output/pdf/毕业论文_题目更新.pdf
 
 # Do not version root-level historical build PDFs
 main.pdf
